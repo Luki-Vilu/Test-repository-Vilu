@@ -1,13 +1,14 @@
 {
   "name": "Meine Ausgaben",
   "short_name": "Ausgaben",
-  "start_url": "/",
+  "start_url": ".",
+  "scope": ".",
   "display": "standalone",
   "background_color": "#fcfcfb",
   "theme_color": "#fcfcfb",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }
