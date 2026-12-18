@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import ExpenseForm from './ExpenseForm'
 import ExpenseList from './ExpenseList'
 import ExpensePieChart from './ExpensePieChart'
+import ShareExport from './ShareExport'
 import { loadExpenses, saveExpenses } from './storage'
 import './App.css'
 
@@ -29,6 +30,7 @@ function App() {
       <main>
         <ExpenseForm onAdd={handleAdd} />
         <ExpensePieChart expenses={expenses} />
+        <ShareExport expenses={expenses} onImport={setExpenses} />
         <ExpenseList expenses={expenses} onDelete={handleDelete} />
       </main>
     </div>
