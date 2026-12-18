@@ -164,6 +164,85 @@ main {
   opacity: 0.85;
 }
 
+/* Teilen / Importieren */
+.share-export-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.share-button,
+.import-button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px;
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.share-button:active,
+.import-button:active {
+  opacity: 0.85;
+}
+
+.import-modal {
+  margin-top: 10px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.import-modal p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.import-modal textarea {
+  font: inherit;
+  font-size: 13px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--page-plane);
+  color: var(--text-primary);
+  resize: vertical;
+}
+
+.import-message {
+  color: var(--text-primary) !important;
+  font-weight: 600;
+}
+
+.import-modal-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.import-modal-buttons .add-button {
+  margin-top: 0;
+  flex: 1;
+}
+
+.cancel-button {
+  font: inherit;
+  font-size: 14px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--page-plane);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
 .expense-list {
   list-style: none;
   margin: 0;
