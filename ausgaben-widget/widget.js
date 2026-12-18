@@ -28,7 +28,7 @@ const monthGrid = (year, month, firstWeekday = 0) => { const first = weekOf(dayA
 const weekdayLabels = (locale, firstWeekday = 0, width = "narrow") => daysFrom(3 + firstWeekday, 7).map(day => sayDay(day, locale, { weekday: width }));
 
 const P = (light, dark) => ({ light, dark }), LEFT = { maxWidth: "infinity", frameAlign: "leading" };
-const S = system({ ground: P("#2046B4", "#132D77"), well: P("#173796", "#0B1F5B"), ink: P("#FFFFFF", "#FFFFFF"), gray: P("#FFFFFFC7", "#FFFFFFB8"), accent: P("#F6DA6F", "#F6DA6F"), muted: P("#FFFFFFBF", "#FFFFFF9E") });
+const S = system({ ground: P("#7C4DDB", "#5B34B0"), well: P("#6A3CC9", "#4A2794"), ink: P("#FFFFFF", "#FFFFFF"), gray: P("#FFFFFFD9", "#FFFFFFC7"), accent: P("#FFE08A", "#FFE08A"), muted: P("#FFFFFFCC", "#FFFFFFB3") });
 const { t, second, hero } = S;
 const TRACK = { color: "#FFFFFF", opacity: 0.2 };
 
