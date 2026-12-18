@@ -146,6 +146,24 @@ main {
 }
 
 /* List */
+.copy-excel-button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+
+.copy-excel-button:active {
+  opacity: 0.85;
+}
+
 .expense-list {
   list-style: none;
   margin: 0;
