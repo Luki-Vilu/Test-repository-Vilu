@@ -18,8 +18,64 @@ main {
   gap: 20px;
 }
 
+.app-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* Saldo-Übersicht */
+.balance-summary {
+  display: flex;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  gap: 8px;
+}
+
+.balance-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+}
+
+.balance-item + .balance-item {
+  border-left: 1px solid var(--border);
+}
+
+.balance-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.balance-value {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.balance-positive {
+  color: #0ca30c;
+}
+
+.balance-negative {
+  color: #d03b3b;
+}
+
 /* Form */
-.expense-form {
+.entry-form {
   display: flex;
   flex-direction: column;
   gap: 12px;
