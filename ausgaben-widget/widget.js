@@ -44,8 +44,32 @@ const bar = (m, w, h = 8) => ZStack({ align: "leading", width: w, height: h, cli
   Capsule({ fill: TRACK, width: w, height: h }),
   Capsule({ fill: S.accent, width: Math.max(h, w * m.p.n / m.dim), height: h }));
 
+// Wiederkehrende Aufgabe: jeden Montag und Freitag Wäsche abhängen.
+const TASK = "Wäsche abhängen", TASK_DAYS = [1, 5], TASK_START = dayAt(2026, 12, 23);   // vor diesem Tag gilt nichts als verpasst
+const isTaskDay = d => TASK_DAYS.includes(partsOf(d).weekday);
+const lastDue = today => { for (let d = today; d > today - 7; d--) if (isTaskDay(d)) return d; };
+const nextDue = today => { for (let d = today + 1; d <= today + 7; d++) if (isTaskDay(d)) return d; };
+function wash(ctx, today) {
+  const done = ctx.state.washDone ?? [], last = lastDue(today), next = nextDue(today);
+  if (last >= TASK_START && !done.includes(last)) return { state: "open", day: last, next };
+  if (last === today) return { state: "done", day: last, next };
+  return { state: "next", day: next, next };
+}
+const short = (d, o = { weekday: "short", day: "numeric", month: "short" }) => sayDay(d, LANG, o);
+function taskRow(ctx, m, wide) {
+  const w = wash(ctx, m.today), on = w.state === "done";
+  const line = w.state === "open" ? (w.day === m.today ? "Heute fällig" : "Seit " + short(w.day))
+    : on ? "Erledigt · wieder " + short(w.next, { weekday: "short" })
+    : w.day === m.today + 1 ? "Morgen" : "Am " + short(w.day);
+  const words = VStack({ align: "leading", spacing: 2, ...LEFT }, t(TASK, 15, "semibold", on ? { color: S.gray } : {}),
+    second(line + (wide ? " · jeden Mo. und Fr." : ""), 13, { color: w.state === "open" && w.day < m.today ? S.accent : S.gray }));
+  if (w.state === "next") return HStack({ spacing: 10, height: 40, ...LEFT }, Icon("calendar", { font: 20, color: S.gray, width: 24, label: "Nächstes Mal" }), words);
+  return Button({ action: "toggleWash", args: { day: w.day } }, HStack({ spacing: 10, height: 40, ...LEFT },
+    Icon(on ? "check-circle" : "circle", { font: 20, style: on ? "fill" : "regular", color: on ? S.accent : S.ink, width: 24, label: on ? "Erledigt, " + TASK : "Nicht erledigt, " + TASK }), words));
+}
+
 // Der Knopf: öffnet die App.
-const open = (label, h = 40) => Link(APP, HStack({ spacing: 6, height: h, maxWidth: "infinity", background: S.ink, cornerRadius: "concentric", margin: { horizontal: -4, bottom: -4 } },
+const open = (label, h = 40, o = {}) => Link(APP, HStack({ spacing: 6, height: h, maxWidth: "infinity", background: S.ink, cornerRadius: "concentric", margin: { horizontal: -4, bottom: -4 }, ...o },
   t(label, 15, "semibold", { color: S.ground }), Icon("arrow-square-out", { font: 17, weight: "semibold", color: S.ground })));
 
 // Der Monat als Kalender aus Punkten: vergangene Tage gefüllt, heute mit Ring.
@@ -65,30 +89,37 @@ function head(m, font = 34) {
 
 widget = {
   layout: 2,
-  initialState: {},
+  initialState: { washDone: [] },
   refreshMinutes: 720,
   timeline(ctx) { return midnights(ctx.now); },
+  actions: {
+    toggleWash(ctx, a) { const d = ctx.state.washDone ?? []; ctx.state.washDone = (d.includes(a.day) ? d.filter(x => x !== a.day) : [...d, a.day]).slice(-20); },
+  },
+  leftOut: { small: ["toggleWash"] },
   render(ctx) {
     const f = ctx.family, m = month(ctx), w = ctx.width - 40;
     const root = { ...S.root, align: "leading", spacing: 0 };
     const status = HStack({ spacing: 8, ...LEFT }, second("Tag " + m.p.n + " von " + m.dim, 13), Spacer({ minLength: 0 }), second(leftWords(m), 13));
-    if (f === "small") return VStack(root,
+    if (f === "small") { const due = wash(ctx, m.today).state === "open";
+      return VStack(root,
       second("Ausgaben", 15), t(m.name, 20, "bold", { minScale: 0.8, accentable: true }),
-      Spacer({ minLength: 6 }), bar(m, w, 6), Spacer({ minLength: 4, maxHeight: 4 }), second(leftWords(m), 13),
-      Spacer({ minLength: 8 }), open("Öffnen", 36));
+      Spacer({ minLength: 6 }), bar(m, w, 6), Spacer({ minLength: 4, maxHeight: 4 }),
+      due ? t(TASK, 13, "semibold", { color: S.accent }) : second(leftWords(m), 13),
+      Spacer({ minLength: 8 }), open("Öffnen", 36)); }
     if (f === "medium") return VStack(root,
       HStack({ align: "bottom", spacing: 8, ...LEFT }, hero("Ausgaben", m.name + " " + m.p.year, 20), Spacer({ minLength: 0 }), second(leftWords(m), 15)),
-      Spacer({ minLength: 8 }), bar(m, w), Spacer({ minLength: 12 }), open("Monatsausgaben öffnen"));
+      Spacer({ minLength: 8 }), bar(m, w), Spacer({ minLength: 12 }),
+      HStack({ spacing: 8, ...LEFT }, taskRow(ctx, m, false), open("Öffnen", 40, { maxWidth: 104, width: 104, margin: { trailing: -4, bottom: -4 } })));
     if (f === "extraWide") {
       const col = (ctx.width - 40 - 32) / 2;
       return HStack({ ...root, align: "top", spacing: 32 },
-        VStack({ align: "leading", spacing: 0, width: col, maxHeight: "infinity" }, head(m), Spacer({ minLength: 16 }), VStack({ spacing: 4 }, status, bar(m, col)), Spacer({ minLength: 16 }), open("Monatsausgaben öffnen")),
+        VStack({ align: "leading", spacing: 0, width: col, maxHeight: "infinity" }, head(m), Spacer({ minLength: 16 }), VStack({ spacing: 4 }, status, bar(m, col)), Spacer({ minLength: 16 }), taskRow(ctx, m, true), Spacer({ minLength: 12 }), open("Monatsausgaben öffnen")),
         VStack({ width: col, maxHeight: "infinity" }, calendar(m, col, ctx.height - 40)));
     }
     const xl = f === "extraLarge";
-    const calH = xl ? 230 : ctx.height - 40 - 54 - 16 - 30 - 16 - 40 - 16;
+    const calH = xl ? 180 : ctx.height - 40 - 54 - 16 - 30 - 16 - 40 - 16 - 52;
     const top = [head(m), Spacer({ minLength: 16, maxHeight: 16 }), VStack({ spacing: 4 }, status, bar(m, w)), Spacer({ minLength: 16 }),
-      HStack({ ...LEFT, frameAlign: "center" }, calendar(m, w, calH)), Spacer({ minLength: 16 })];
+      HStack({ ...LEFT, frameAlign: "center" }, calendar(m, w, calH)), Spacer({ minLength: 12 }), taskRow(ctx, m, true), Spacer({ minLength: 12 })];
     if (!xl) return VStack(root, top, open("Monatsausgaben öffnen"));
     // Extra groß: dazu das Jahr in 12 Monaten.
     const months = daysFrom(0, 12).map(i => i + 1 < m.p.month ? 1 : i + 1 === m.p.month ? m.p.n / m.dim : 0);
