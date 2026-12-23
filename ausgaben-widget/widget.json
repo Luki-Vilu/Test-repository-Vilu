@@ -1,8 +1,8 @@
 {
- "skill": "3d5867d2.446330bb",
+ "skill": "8c08d1b6.0d5486a3",
  "harness": "1.1",
  "name": "Meine Ausgaben",
- "prompt": "Ein Widget, auf das man draufklicken kann, um den Link zur App für die Monatsausgaben zu öffnen (Web-App „Meine Ausgaben“). Dazu als wiederkehrende Aufgabe: freitags und montags Wäsche abhängen, jede Woche.",
+ "prompt": "Ein Widget, auf das man draufklicken kann, um den Link zur App für die Monatsausgaben zu öffnen (Web-App „Meine Ausgaben“).",
  "look": {
   "level": 3,
   "style": "Month progress bar",
